@@ -147,22 +147,105 @@
     }
 
     // =========================================================================
-    // 4. PENCARIAN DESA (leaflet-search)
+    // 3B. LAYER DETAIL: POLYGON, JALAN (LINE), & POINT (POI)
     // =========================================================================
+    const polygonLayer = L.geoJson(
+        typeof json_polygon_9 !== 'undefined' ? json_polygon_9 : { type: 'FeatureCollection', features: [] },
+        {
+            style: function (feature) {
+                const props = feature.properties || {};
+                const isRumahSaya = (props.CARI || props.DESA || '').toUpperCase() === 'RUMAH SAYA';
+                return {
+                    color: isRumahSaya ? '#b45309' : '#d97706',
+                    weight: isRumahSaya ? 2.5 : 1.2,
+                    fillColor: isRumahSaya ? '#f59e0b' : '#fbbf24',
+                    fillOpacity: isRumahSaya ? 0.85 : 0.45
+                };
+            },
+            onEachFeature: function (feature, layer) {
+                const props = feature.properties || {};
+                const label = props.DESA || props.NAMA_PL || 'Area';
+                layer.bindPopup(`<div class="text-xs"><strong>${label}</strong><br><span class="text-slate-500">${props.NAMA_PL || ''}</span></div>`);
+            }
+        }
+    ).addTo(map);
+
+    const jalanLayer = L.geoJson(
+        typeof json_JALANDESAKLAHANG_10 !== 'undefined' ? json_JALANDESAKLAHANG_10 : { type: 'FeatureCollection', features: [] },
+        {
+            style: {
+                color: '#e11d48',
+                weight: 2.2,
+                opacity: 0.85
+            },
+            onEachFeature: function (feature, layer) {
+                const props = feature.properties || {};
+                const nama = props.nama_jalan || 'Jalan Desa';
+                const kat = props.kategori ? `<br><span class="text-slate-500">${props.kategori}${props.lebar_m ? ' (' + props.lebar_m + ' m)' : ''}</span>` : '';
+                layer.bindPopup(`<div class="text-xs"><strong>${nama}</strong>${kat}</div>`);
+            }
+        }
+    ).addTo(map);
+
+    const pointLayer = L.geoJson(
+        typeof json_POINT_8 !== 'undefined' ? json_POINT_8 : { type: 'FeatureCollection', features: [] },
+        {
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, {
+                    radius: 5.5,
+                    fillColor: '#0ea5e9',
+                    color: '#ffffff',
+                    weight: 1.5,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                });
+            },
+            onEachFeature: function (feature, layer) {
+                const props = feature.properties || {};
+                const nama = props.nm_point || props.CARI || 'Titik Lokasi';
+                layer.bindPopup(`<div class="text-xs"><strong>${nama}</strong></div>`);
+            }
+        }
+    ).addTo(map);
+
+    // =========================================================================
+    // 4. PENCARIAN DESA, RUMAH & FASILITAS (leaflet-search)
+    // =========================================================================
+    const searchGroup = L.layerGroup([desaLayerGroup, polygonLayer, jalanLayer, pointLayer]);
+
     if (typeof L.Control.Search !== 'undefined') {
         const searchControl = new L.Control.Search({
-            layer: desaLayerGroup,
-            propertyName: 'NAMOBJ',
+            layer: searchGroup,
+            propertyName: 'CARI',
             marker: false,
             initial: false,
             collapsed: false,
-            textPlaceholder: 'Cari nama desa...',
+            textPlaceholder: 'Cari desa, rumah, jalan, POI...',
             moveToLocation: function (latlng, title, mapInstance) {
-                const targetLayer = villageLayersMap.get(title);
-                if (targetLayer) {
-                    selectVillage(title, targetLayer);
-                } else {
-                    mapInstance.setView(latlng, 15);
+                const targetDesa = villageLayersMap.get(title);
+                if (targetDesa) {
+                    selectVillage(title, targetDesa);
+                    return;
+                }
+                // Cari di polygon, jalan, atau point
+                let found = false;
+                [polygonLayer, jalanLayer, pointLayer].forEach(function (grp) {
+                    if (found) return;
+                    grp.eachLayer(function (lyr) {
+                        const p = lyr.feature && lyr.feature.properties;
+                        if (p && p.CARI === title) {
+                            found = true;
+                            if (lyr.getBounds) {
+                                mapInstance.flyToBounds(lyr.getBounds(), { padding: [50, 50], maxZoom: 18, duration: 0.8 });
+                            } else {
+                                mapInstance.flyTo(latlng, 18, { duration: 0.8 });
+                            }
+                            if (lyr.openPopup) lyr.openPopup();
+                        }
+                    });
+                });
+                if (!found) {
+                    mapInstance.flyTo(latlng, 17, { duration: 0.8 });
                 }
             }
         });
@@ -326,6 +409,30 @@
             map.addLayer(desaLayerGroup);
         } else {
             map.removeLayer(desaLayerGroup);
+        }
+    });
+
+    document.getElementById('toggle-polygon').addEventListener('change', function (e) {
+        if (e.target.checked) {
+            map.addLayer(polygonLayer);
+        } else {
+            map.removeLayer(polygonLayer);
+        }
+    });
+
+    document.getElementById('toggle-jalan').addEventListener('change', function (e) {
+        if (e.target.checked) {
+            map.addLayer(jalanLayer);
+        } else {
+            map.removeLayer(jalanLayer);
+        }
+    });
+
+    document.getElementById('toggle-point').addEventListener('change', function (e) {
+        if (e.target.checked) {
+            map.addLayer(pointLayer);
+        } else {
+            map.removeLayer(pointLayer);
         }
     });
 
