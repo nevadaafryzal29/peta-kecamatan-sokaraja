@@ -152,6 +152,24 @@ body.sidebar-collapsed .leaflet-top.leaflet-left {
     display: none;
 }
 
+/* Custom POI Icon Marker */
+.poi-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(10, 25, 47, 0.35);
+    font-size: 11px;
+    transition: transform 0.15s ease;
+}
+.poi-marker:hover {
+    transform: scale(1.18);
+}
+
 /* Responsive Adjustments */
 @media (max-width: 768px) {
     .leaflet-top.leaflet-left {

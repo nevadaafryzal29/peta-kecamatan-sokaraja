@@ -187,18 +187,68 @@
         }
     ).addTo(map);
 
+    function getPointIcon(name) {
+        const n = (name || '').toUpperCase();
+        let icon = 'fa-map-marker-alt';
+        let bg = '#0ea5e9';
+
+        if (n.includes('MASJID')) {
+            icon = 'fa-mosque';
+            bg = '#059669';
+        } else if (n.includes('POM') || n.includes('SPBU')) {
+            icon = 'fa-gas-pump';
+            bg = '#dc2626';
+        } else if (n.includes('SDN') || n.includes('SEKOLAH') || n.includes('PENDIDIKAN')) {
+            icon = 'fa-school';
+            bg = '#2563eb';
+        } else if (n.includes('PEMERINTAH')) {
+            icon = 'fa-landmark';
+            bg = '#1e3a8a';
+        } else if (n.includes('COFFE')) {
+            icon = 'fa-coffee';
+            bg = '#78350f';
+        } else if (n.includes('WARUNG MAKAN')) {
+            icon = 'fa-utensils';
+            bg = '#ea580c';
+        } else if (n.includes('ALFAMART') || n.includes('TOKO') || n.includes('KELONTONG') || n.includes('KELONOTNG')) {
+            icon = 'fa-store';
+            bg = '#d97706';
+        } else if (n.includes('BENGKEL') || n.includes('SPAREPART')) {
+            icon = 'fa-wrench';
+            bg = '#475569';
+        } else if (n.includes('PEMAKAMAN')) {
+            icon = 'fa-monument';
+            bg = '#64748b';
+        } else if (n.includes('GUDANG') || n.includes('PT ')) {
+            icon = 'fa-industry';
+            bg = '#4f46e5';
+        } else if (n.includes('HP')) {
+            icon = 'fa-mobile-alt';
+            bg = '#0891b2';
+        } else if (n.includes('JAHIT')) {
+            icon = 'fa-cut';
+            bg = '#db2777';
+        } else if (n.includes('BURUNG')) {
+            icon = 'fa-dove';
+            bg = '#0d9488';
+        }
+
+        return L.divIcon({
+            className: 'custom-poi-divicon',
+            html: `<div class="poi-marker" style="background:${bg}"><i class="fas ${icon}"></i></div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+            popupAnchor: [0, -14]
+        });
+    }
+
     const pointLayer = L.geoJson(
         typeof json_POINT_8 !== 'undefined' ? json_POINT_8 : { type: 'FeatureCollection', features: [] },
         {
             pointToLayer: function (feature, latlng) {
-                return L.circleMarker(latlng, {
-                    radius: 5.5,
-                    fillColor: '#0ea5e9',
-                    color: '#ffffff',
-                    weight: 1.5,
-                    opacity: 1,
-                    fillOpacity: 0.9
-                });
+                const props = feature.properties || {};
+                const nama = props.nm_point || props.CARI || '';
+                return L.marker(latlng, { icon: getPointIcon(nama) });
             },
             onEachFeature: function (feature, layer) {
                 const props = feature.properties || {};
