@@ -211,7 +211,7 @@
         let bg = '#0ea5e9';
 
         if (n.includes('MASJID')) {
-            icon = 'fa-mosque';
+            icon = 'fa-star-and-crescent';
             bg = '#059669';
         } else if (n.includes('POM') || n.includes('SPBU')) {
             icon = 'fa-gas-pump';
@@ -220,7 +220,7 @@
             icon = 'fa-school';
             bg = '#2563eb';
         } else if (n.includes('PEMERINTAH')) {
-            icon = 'fa-landmark';
+            icon = 'fa-university';
             bg = '#1e3a8a';
         } else if (n.includes('COFFE')) {
             icon = 'fa-coffee';
@@ -235,7 +235,7 @@
             icon = 'fa-wrench';
             bg = '#475569';
         } else if (n.includes('PEMAKAMAN')) {
-            icon = 'fa-monument';
+            icon = 'fa-tree';
             bg = '#64748b';
         } else if (n.includes('GUDANG') || n.includes('PT ')) {
             icon = 'fa-industry';
