@@ -170,6 +170,14 @@ body.sidebar-collapsed .leaflet-top.leaflet-left {
     transform: scale(1.18);
 }
 
+/* Legend Collapsed State */
+#map-legend.collapsed {
+    transform: translateX(calc(100% - 2.6rem));
+}
+#map-legend.collapsed #btn-toggle-legend i {
+    transform: rotate(180deg);
+}
+
 /* Responsive Adjustments */
 @media (max-width: 768px) {
     #top-navbar {

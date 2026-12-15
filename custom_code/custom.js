@@ -211,8 +211,13 @@
         let bg = '#0ea5e9';
 
         if (n.includes('MASJID')) {
-            icon = 'fa-star-and-crescent';
-            bg = '#059669';
+            return L.divIcon({
+                className: 'custom-poi-divicon',
+                html: `<div class="poi-marker" style="background:#059669"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2c-.6 1.2-1.8 2.2-3 3.2C6.5 7.2 5 9.2 5 12v8h4v-5a3 3 0 0 1 6 0v5h4v-8c0-2.8-1.5-4.8-4-6.8-1.2-1-2.4-2-3-3.2z"/></svg></div>`,
+                iconSize: [26, 26],
+                iconAnchor: [13, 13],
+                popupAnchor: [0, -14]
+            });
         } else if (n.includes('POM') || n.includes('SPBU')) {
             icon = 'fa-gas-pump';
             bg = '#dc2626';
@@ -220,8 +225,13 @@
             icon = 'fa-school';
             bg = '#2563eb';
         } else if (n.includes('PEMERINTAH')) {
-            icon = 'fa-university';
-            bg = '#1e3a8a';
+            return L.divIcon({
+                className: 'custom-poi-divicon',
+                html: `<div class="poi-marker" style="background:#1e3a8a"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-4v-7h-2v7H7v-7H5z"/></svg></div>`,
+                iconSize: [26, 26],
+                iconAnchor: [13, 13],
+                popupAnchor: [0, -14]
+            });
         } else if (n.includes('COFFE')) {
             icon = 'fa-coffee';
             bg = '#78350f';
@@ -435,6 +445,16 @@
     // =========================================================================
     // 6. EVENT LISTENERS UI & KONTROL
     // =========================================================================
+    // Toggle Legend (Geser ke kanan untuk sembunyikan)
+    const mapLegend = document.getElementById('map-legend');
+    const btnToggleLegend = document.getElementById('btn-toggle-legend');
+    if (window.innerWidth <= 768) {
+        mapLegend.classList.add('collapsed');
+    }
+    btnToggleLegend.addEventListener('click', function () {
+        mapLegend.classList.toggle('collapsed');
+    });
+
     // Toggle Sidebar
     const sidebar = document.getElementById('left-sidebar');
     if (window.innerWidth <= 768) {
