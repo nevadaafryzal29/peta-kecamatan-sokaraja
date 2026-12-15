@@ -172,13 +172,50 @@ body.sidebar-collapsed .leaflet-top.leaflet-left {
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {
+    #top-navbar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+    }
+    #top-navbar h1 {
+        font-size: 13px;
+    }
+    #top-navbar p {
+        font-size: 10px;
+    }
+    #left-sidebar {
+        top: 68px;
+        left: 8px;
+        bottom: 8px;
+        width: calc(100vw - 16px);
+        max-width: 320px;
+    }
     .leaflet-top.leaflet-left {
-        left: 12px;
-        top: 74px;
+        left: 8px;
+        top: 68px;
+    }
+    .leaflet-control-search {
+        max-width: calc(100vw - 68px) !important;
+    }
+    .leaflet-control-search .search-input {
+        width: 150px !important;
+    }
+    #detail-panel {
+        top: auto;
+        bottom: 8px;
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: none;
+        transform: translateY(120%);
+    }
+    #detail-panel.open {
+        transform: translateY(0);
     }
     #map-legend {
-        bottom: 12px;
-        right: 12px;
-        max-width: 185px;
+        bottom: 8px;
+        right: 8px;
+        max-width: 165px;
+        padding: 8px 10px;
     }
 }

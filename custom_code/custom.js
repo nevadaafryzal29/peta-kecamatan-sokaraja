@@ -149,19 +149,37 @@
     // =========================================================================
     // 3B. LAYER DETAIL: POLYGON, JALAN (LINE), & POINT (POI)
     // =========================================================================
+    function getPolygonStyle(feature) {
+        const props = feature.properties || {};
+        const key = (props.CARI || props.DESA || props.NAMA_PL || '').toUpperCase();
+        const jenis = (props.NAMA_PL || '').toUpperCase();
+
+        if (key === 'RUMAH SAYA') {
+            return { color: '#b45309', weight: 2.5, fillColor: '#f59e0b', fillOpacity: 0.85 };
+        }
+        if (key.includes('SPBU') || jenis.includes('SPBU')) {
+            return { color: '#b91c1c', weight: 1.8, fillColor: '#ef4444', fillOpacity: 0.65 };
+        }
+        if (key.includes('PEMAKAMAN') || jenis.includes('PEMAKAMAN')) {
+            return { color: '#334155', weight: 1.5, fillColor: '#64748b', fillOpacity: 0.6 };
+        }
+        if (key.includes('PENDIDIKAN') || key.includes('SDN') || jenis.includes('PENDIDIKAN')) {
+            return { color: '#1d4ed8', weight: 1.5, fillColor: '#3b82f6', fillOpacity: 0.65 };
+        }
+        if (key.includes('PEMERINTAH') || jenis.includes('PEMERINTAH')) {
+            return { color: '#312e81', weight: 1.5, fillColor: '#4f46e5', fillOpacity: 0.65 };
+        }
+        if (key.includes('BULOG') || key.includes('PT ')) {
+            return { color: '#5b21b6', weight: 1.5, fillColor: '#8b5cf6', fillOpacity: 0.6 };
+        }
+        // Default: Pemukiman (RW 1 - RW 10)
+        return { color: '#d97706', weight: 1.2, fillColor: '#fcd34d', fillOpacity: 0.38 };
+    }
+
     const polygonLayer = L.geoJson(
         typeof json_polygon_9 !== 'undefined' ? json_polygon_9 : { type: 'FeatureCollection', features: [] },
         {
-            style: function (feature) {
-                const props = feature.properties || {};
-                const isRumahSaya = (props.CARI || props.DESA || '').toUpperCase() === 'RUMAH SAYA';
-                return {
-                    color: isRumahSaya ? '#b45309' : '#d97706',
-                    weight: isRumahSaya ? 2.5 : 1.2,
-                    fillColor: isRumahSaya ? '#f59e0b' : '#fbbf24',
-                    fillOpacity: isRumahSaya ? 0.85 : 0.45
-                };
-            },
+            style: getPolygonStyle,
             onEachFeature: function (feature, layer) {
                 const props = feature.properties || {};
                 const label = props.DESA || props.NAMA_PL || 'Area';
@@ -419,6 +437,10 @@
     // =========================================================================
     // Toggle Sidebar
     const sidebar = document.getElementById('left-sidebar');
+    if (window.innerWidth <= 768) {
+        sidebar.classList.add('collapsed');
+        document.body.classList.add('sidebar-collapsed');
+    }
     document.getElementById('btn-toggle-sidebar').addEventListener('click', function () {
         sidebar.classList.toggle('collapsed');
         document.body.classList.toggle('sidebar-collapsed');
