@@ -211,7 +211,15 @@
     // =========================================================================
     // 4. PENCARIAN DESA, RUMAH & FASILITAS (leaflet-search)
     // =========================================================================
-    const searchGroup = L.layerGroup([desaLayerGroup, polygonLayer, jalanLayer, pointLayer]);
+    // Kumpulkan semua layer fitur (bukan nested group) agar leaflet-search bisa membaca properti CARI
+    const searchGroup = L.layerGroup();
+    [desaLayerGroup, polygonLayer, jalanLayer, pointLayer].forEach(function (grp) {
+        grp.eachLayer(function (lyr) {
+            if (lyr.feature && lyr.feature.properties && lyr.feature.properties.CARI) {
+                searchGroup.addLayer(lyr);
+            }
+        });
+    });
 
     if (typeof L.Control.Search !== 'undefined') {
         const searchControl = new L.Control.Search({
